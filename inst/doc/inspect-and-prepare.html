@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Inspect and prepare data</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Inspect and prepare data</h1>
+
+
+
+<p>A course coordinator sends you a survey spreadsheet. Before comparing
+the centres, you need to understand its columns, clean its measurements
+and check that the records fit together. This guide introduces that
+workflow; each function’s reference page covers its additional
+options.</p>
+<div id="find-your-way-around" class="section level2">
+<h2>Find your way around</h2>
+<p>Here are the twelve participants from <a href="getting-started.html">Getting started</a>. The two scores are
+assessment items, and <code>-99</code> means income was undisclosed.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(tibble)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(tidystata)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>centre,     <span class="sc">~</span>satisfied, <span class="sc">~</span>income_text, <span class="sc">~</span>score1, <span class="sc">~</span>score2,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="dv">1</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;1,200&quot;</span>,           <span class="dv">2</span>,       <span class="dv">4</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="dv">2</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;1,500&quot;</span>,           <span class="dv">4</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="dv">3</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="st">&quot;No&quot;</span>,      <span class="st">&quot;&quot;</span>,               <span class="cn">NA</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="dv">4</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="cn">NA</span>,        <span class="st">&quot;-99&quot;</span>,             <span class="dv">6</span>,       <span class="dv">8</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>    <span class="dv">5</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;2,200&quot;</span>,           <span class="dv">8</span>,      <span class="dv">10</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>    <span class="dv">6</span>, <span class="st">&quot;Riverside&quot;</span>, <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;1,800&quot;</span>,           <span class="dv">4</span>,       <span class="dv">6</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>    <span class="dv">7</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="st">&quot;No&quot;</span>,      <span class="st">&quot;1,400&quot;</span>,           <span class="dv">3</span>,       <span class="dv">5</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>    <span class="dv">8</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;2,100&quot;</span>,           <span class="dv">5</span>,       <span class="dv">7</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>    <span class="dv">9</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="st">&quot;No&quot;</span>,      <span class="st">&quot;2,600&quot;</span>,           <span class="dv">7</span>,       <span class="dv">9</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>   <span class="dv">10</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="st">&quot;Yes&quot;</span>,     <span class="cn">NA</span>,                <span class="dv">9</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>   <span class="dv">11</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="st">&quot;Yes&quot;</span>,     <span class="st">&quot;2,300&quot;</span>,          <span class="cn">NA</span>,       <span class="dv">8</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>   <span class="dv">12</span>, <span class="st">&quot;Hilltop&quot;</span>,   <span class="cn">NA</span>,        <span class="st">&quot;1,700&quot;</span>,           <span class="dv">6</span>,       <span class="dv">8</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">score1 =</span> haven<span class="sc">::</span><span class="fu">labelled</span>(score1, <span class="at">label =</span> <span class="st">&quot;First assessment item&quot;</span>))</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">variables</span>()</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 x 2</span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt;   name        label                </span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;chr&gt;                </span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt; 1 id          &lt;NA&gt;                 </span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; 2 centre      &lt;NA&gt;                 </span></span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt; 3 satisfied   &lt;NA&gt;                 </span></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co">#&gt; 4 income_text &lt;NA&gt;                 </span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt; 5 score1      First assessment item</span></span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt; 6 score2      &lt;NA&gt;</span></span></code></pre></div>
+<p><code>variables()</code> pairs column names with their labels. Search
+the descriptions when a large file has names that are hard to
+remember:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">variables_search</span>(<span class="st">&quot;assessment&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 x 2</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   name   label                </span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt;                </span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 1 score1 First assessment item</span></span></code></pre></div>
+<p>Use <code>ds()</code> for a vector of matching names, or
+<code>codebook()</code> for types and counts. The same tidy selection
+works when inspecting or calculating:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">select_or_transmute</span>(id, <span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>), <span class="at">income =</span> <span class="fu">destring</span>(income_text))</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 x 4</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;       id score1    score2 income</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt; &lt;dbl+lbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;  1     1  2             4   1200</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;  2     2  4            NA   1500</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;  3     3 NA            NA     NA</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;  4     4  6             8    -99</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;  5     5  8            10   2200</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;  6     6  4             6   1800</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;  7     7  3             5   1400</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;  8     8  5             7   2100</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;  9     9  7             9   2600</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 10    10  9            NA     NA</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 11    11 NA             8   2300</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 12    12  6             8   1700</span></span></code></pre></div>
+<p><code>select_or_transmute()</code> combines selecting existing
+columns and computing new ones. <code>varlist(&quot;score*&quot;)</code> offers
+Stata-style wildcard selection; ordinary <code>starts_with()</code>
+works throughout this guide. For an interactive spreadsheet view, use
+<code>browse()</code> in your own session.</p>
+</div>
+<div id="clean-values-before-calculating" class="section level2">
+<h2>Clean values before calculating</h2>
+<p>Read the income strings and replace the sentinel. Use
+<code>across()</code> to apply a conversion to several columns when
+needed.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>clean <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">income =</span> <span class="fu">destring</span>(income_text) <span class="sc">|&gt;</span> <span class="fu">mvdecode</span>(<span class="sc">-</span><span class="dv">99</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>clean <span class="sc">|&gt;</span> <span class="fu">misstable</span>(income, <span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 x 4</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   variable miss_n miss_pct valid_n</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;int&gt;    &lt;dbl&gt;   &lt;int&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 1 income        3     25         9</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 2 score1        2     16.7      10</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 3 score2        3     25         9</span></span></code></pre></div>
+<p>The income column now has three missing values: a blank answer, the
+sentinel and an original <code>NA</code>. Use <code>na_if_value()</code>
+for the corresponding single-value replacement. <code>mvencode()</code>
+and <code>value_if_na()</code> go in the other direction when an export
+needs a sentinel; keep ordinary <code>NA</code> values for
+calculations.</p>
+<p>Category codes need a different decision. <code>encode()</code> gives
+text categories labelled integer codes. <code>decode()</code> reads
+those labels back; <code>tostring()</code> and its alias
+<code>as_character()</code> instead return the stored codes as text.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>clean <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="at">centre_code =</span> <span class="fu">encode</span>(centre),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>    <span class="at">centre_label =</span> <span class="fu">decode</span>(centre_code),</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="at">code_text =</span> <span class="fu">tostring</span>(centre_code)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">distinct</span>(centre, centre_code, centre_label, code_text)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 4</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   centre    centre_code   centre_label code_text</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;int+lbl&gt;     &lt;chr&gt;        &lt;chr&gt;    </span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 1 Riverside 2 [Riverside] Riverside    2        </span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 2 Hilltop   1 [Hilltop]   Hilltop      1</span></span></code></pre></div>
+<p>Encode before grouping so all centres share one coding dictionary.
+Keep exact identifiers as text from import, rather than converting
+rounded numbers back to strings.</p>
+</div>
+<div id="create-measurements-inside-mutate" class="section level2">
+<h2>Create measurements inside <code>mutate()</code></h2>
+<p>How many assessment items did each participant answer, and what was
+their average? Row helpers work directly with the columns selected by
+<code>pick()</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> clean <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>    <span class="at">score =</span> <span class="fu">row_mean</span>(<span class="fu">pick</span>(score1, score2)),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    <span class="at">answered =</span> <span class="fu">row_non_miss</span>(<span class="fu">pick</span>(score1, score2)),</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">score_z =</span> <span class="fu">std</span>(score)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  )</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>prepared <span class="sc">|&gt;</span> <span class="fu">select</span>(id, <span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>), answered)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 x 6</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;       id score1    score2 score score_z answered</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt; &lt;dbl+lbl&gt;  &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;    &lt;int&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;  1     1  2             4     3  -1.59         2</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;  2     2  4            NA     4  -1.12         1</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;  3     3 NA            NA    NA  NA            0</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;  4     4  6             8     7   0.302        2</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;  5     5  8            10     9   1.25         2</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;  6     6  4             6     5  -0.646        2</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt;  7     7  3             5     4  -1.12         2</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt;  8     8  5             7     6  -0.172        2</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt;  9     9  7             9     8   0.775        2</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 10    10  9            NA     9   1.25         1</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; 11    11 NA             8     8   0.775        1</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; 12    12  6             8     7   0.302        2</span></span></code></pre></div>
+<p>The all-missing participant keeps an <code>NA</code> average.
+<code>std()</code> expresses the observed averages in sample standard
+deviations. Related row helpers calculate sums, minima, maxima and
+missing counts without a <code>rowwise()</code> step.</p>
+<p>For a simple reporting band, recode ranges and then display their
+labels:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>prepared <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">band =</span> <span class="fu">stata_recode</span>(score, <span class="at">Lower =</span> min<span class="sc">:</span><span class="dv">5</span> <span class="sc">~</span> <span class="dv">1</span>, <span class="at">Higher =</span> <span class="dv">5</span><span class="sc">:</span>max <span class="sc">~</span> <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">fre</span>(band)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 x 6</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   band            n percent   cum valid valid_cum</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;int&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 1 Lower           4   33.3   33.3  36.4      36.4</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 2 Higher          7   58.3   91.7  63.6     100  </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 3 Valid Total    11   91.7   NA   100        NA  </span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 4 &lt;NA&gt;            1    8.33 100    NA        NA  </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 5 Total          12  100     NA    NA        NA</span></span></code></pre></div>
+<p>Rules are applied in order, so a score of exactly 5 belongs to Lower.
+<code>xtile()</code> makes quantile groups while keeping ties together;
+<code>cut_breaks()</code> uses chosen boundaries and
+<code>cut_length()</code> equal-width intervals. For indicator columns,
+use <code>as_dummy()</code> (also called <code>tab_gen()</code>); its
+<code>.names</code> option selects value-, index- or label-based
+names.</p>
+</div>
+<div id="check-records-before-combining-them" class="section level2">
+<h2>Check records before combining them</h2>
+<p>A participant ID should identify one survey row. <code>isid()</code>
+confirms the key and passes the data along; <code>assert()</code> checks
+a condition inside the pipeline.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>prepared <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">isid</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">assert</span>(<span class="fu">is.na</span>(score) <span class="sc">|</span> (score <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> score <span class="sc">&lt;=</span> <span class="dv">10</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">select</span>(id, score) <span class="sc">|&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="fu">print_headtail</span>(<span class="at">n =</span> <span class="dv">4</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; Variable `id` uniquely identifies the rows.</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 x 2</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;       id score</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  1     1     3</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  2     2     4</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  .     .     .</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 11    11     8</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 12    12     7</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; # ... 8 rows omitted in the middle; use print(x, n = Inf) to show all rows.</span></span></code></pre></div>
+<p>If an import contains repeated records, start with
+<code>duplicates_report()</code> and inspect them with
+<code>duplicates_list()</code>. <code>duplicates_tag()</code> marks
+them, and <code>duplicates_drop()</code> keeps the first after you
+decide which rows are redundant.</p>
+<p>Now attach the number of course sessions offered by each centre.
+Declare the many-participants-to-one-centre relationship and require a
+match for every row.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>centres <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="sc">~</span>centre,     <span class="sc">~</span>sessions,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="st">&quot;Riverside&quot;</span>,         <span class="dv">8</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="st">&quot;Hilltop&quot;</span>,          <span class="dv">10</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>prepared <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="fu">stata_merge</span>(centres, <span class="st">&quot;m:1&quot;</span>, <span class="at">by =</span> <span class="st">&quot;centre&quot;</span>, <span class="at">assert =</span> <span class="st">&quot;match&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="fu">select</span>(id, centre, sessions, .merge) <span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="fu">print_headtail</span>(<span class="at">n =</span> <span class="dv">4</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; Result                            Rows</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; --------------------------------------</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; Not matched                          0</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt;     from master                      0  (.merge == &quot;master only&quot;)</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt;     from using                       0  (.merge == &quot;using only&quot;)</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; Matched                             12  (.merge == &quot;matched&quot;)</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; --------------------------------------</span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 x 4</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="co">#&gt;       id centre    sessions .merge </span></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt; &lt;chr&gt;        &lt;dbl&gt; &lt;fct&gt;  </span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt;  1     1 Riverside        8 matched</span></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt;  2     2 Riverside        8 matched</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="co">#&gt;  .     .     .            .    .   </span></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="co">#&gt; 11    11 Hilltop         10 matched</span></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a><span class="co">#&gt; 12    12 Hilltop         10 matched</span></span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co">#&gt; # ... 8 rows omitted in the middle; use print(x, n = Inf) to show all rows.</span></span></code></pre></div>
+<p>The <code>.merge</code> column records match status. Use dplyr joins
+for ordinary joins; <code>stata_merge()</code> is useful when you also
+want Stata-style match reporting and checks.</p>
+</div>
+<div id="follow-participants-over-time" class="section level2">
+<h2>Follow participants over time</h2>
+<p>A later survey creates a panel. Participant 1 misses wave 2: the
+change from the previous wave should therefore be missing at wave 3.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>followup <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>wave, <span class="sc">~</span>score,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>    <span class="dv">1</span>,     <span class="dv">1</span>,      <span class="dv">3</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    <span class="dv">1</span>,     <span class="dv">3</span>,      <span class="dv">7</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    <span class="dv">2</span>,     <span class="dv">1</span>,      <span class="dv">4</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="dv">2</span>,     <span class="dv">2</span>,      <span class="dv">6</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>followup <span class="sc">|&gt;</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="fu">isid</span>(id, wave) <span class="sc">|&gt;</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>    <span class="at">previous =</span> <span class="fu">stata_lag</span>(score, <span class="at">time =</span> wave),</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>    <span class="at">change =</span> <span class="fu">stata_diff</span>(score, <span class="at">time =</span> wave),</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>    <span class="at">.by =</span> id</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>  )</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt; Variables `id`, `wave` together uniquely identify the rows.</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 x 5</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt;      id  wave score previous change</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt; 1     1     1     3       NA     NA</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt; 2     1     3     7       NA     NA</span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt; 3     2     1     4       NA     NA</span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co">#&gt; 4     2     2     6        4      2</span></span></code></pre></div>
+<p>These helpers find the previous <em>period</em>, whereas
+<code>dplyr::lag()</code> finds the previous row.
+<code>stata_lead()</code> looks ahead by period. Always identify the
+panel in <code>.by</code> or <code>group_by()</code>.</p>
+</div>
+<div id="keep-exploring" class="section level2">
+<h2>Keep exploring</h2>
+<p>Use <a href="tabulation.html">category tables</a> to compare
+responses and <a href="summary-statistics.html">measurement
+summaries</a> to compare scores and incomes. <code>preview()</code>
+controls a table’s continuing display, while
+<code>print_headtail()</code> and <code>print_interval()</code> print it
+briefly once; all retain the complete data. See the <a href="containers-and-missing-values.html">conventions guide</a> for
+details.</p>
+<p>For occasional workflow tasks, the reference covers reproducible
+draws with <code>set_seed()</code>, timing with <code>timer()</code>,
+and continuing after an optional expression fails with
+<code>capture()</code>. To find a familiar Stata operation, try
+<code>findit(&quot;tab satisfied&quot;)</code>; editor and clipboard helpers are
+also available.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

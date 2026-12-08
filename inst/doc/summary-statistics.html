@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Summarise measurements</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Summarise measurements</h1>
+
+
+
+<p>After counting satisfaction, the coordinator asks about assessment
+scores and income. <code>summ()</code> gives a first look at
+measurements; <code>tabstat()</code> makes a compact table of means.
+Both fit into dplyr pipelines and return results you can reuse.</p>
+<div id="start-with-meaningful-measurements" class="section level2">
+<h2>Start with meaningful measurements</h2>
+<p>Here are the same twelve participants from <a href="getting-started.html">Getting started</a>, with income already
+cleaned and the two assessment items retained. Income is monthly; scores
+run from 0 to 10.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(tibble)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(tidystata)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>centre,     <span class="sc">~</span>income, <span class="sc">~</span>score1, <span class="sc">~</span>score2,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="dv">1</span>, <span class="st">&quot;Riverside&quot;</span>,    <span class="dv">1200</span>,       <span class="dv">2</span>,       <span class="dv">4</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="dv">2</span>, <span class="st">&quot;Riverside&quot;</span>,    <span class="dv">1500</span>,       <span class="dv">4</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="dv">3</span>, <span class="st">&quot;Riverside&quot;</span>,      <span class="cn">NA</span>,      <span class="cn">NA</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="dv">4</span>, <span class="st">&quot;Riverside&quot;</span>,      <span class="cn">NA</span>,       <span class="dv">6</span>,       <span class="dv">8</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>    <span class="dv">5</span>, <span class="st">&quot;Riverside&quot;</span>,    <span class="dv">2200</span>,       <span class="dv">8</span>,      <span class="dv">10</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>    <span class="dv">6</span>, <span class="st">&quot;Riverside&quot;</span>,    <span class="dv">1800</span>,       <span class="dv">4</span>,       <span class="dv">6</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>    <span class="dv">7</span>, <span class="st">&quot;Hilltop&quot;</span>,      <span class="dv">1400</span>,       <span class="dv">3</span>,       <span class="dv">5</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>    <span class="dv">8</span>, <span class="st">&quot;Hilltop&quot;</span>,      <span class="dv">2100</span>,       <span class="dv">5</span>,       <span class="dv">7</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>    <span class="dv">9</span>, <span class="st">&quot;Hilltop&quot;</span>,      <span class="dv">2600</span>,       <span class="dv">7</span>,       <span class="dv">9</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>   <span class="dv">10</span>, <span class="st">&quot;Hilltop&quot;</span>,        <span class="cn">NA</span>,       <span class="dv">9</span>,      <span class="cn">NA</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>   <span class="dv">11</span>, <span class="st">&quot;Hilltop&quot;</span>,      <span class="dv">2300</span>,      <span class="cn">NA</span>,       <span class="dv">8</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>   <span class="dv">12</span>, <span class="st">&quot;Hilltop&quot;</span>,      <span class="dv">1700</span>,       <span class="dv">6</span>,       <span class="dv">8</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>)</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">summ</span>(income, <span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 x 8</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt;   name   type      n unique   min    mean     sd   max</span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt; &lt;int&gt;  &lt;int&gt; &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt; 1 income dbl       9      9  1200 1867.   464.    2600</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt; 2 score1 dbl      10      8     2    5.4    2.22     9</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; 3 score2 dbl       9      7     4    7.22   1.92    10</span></span></code></pre></div>
+<p>The default columns show observed counts, distinct values, minimum,
+mean, sample standard deviation and maximum. The selected measurements
+have different observed counts because missingness differs across items.
+We leave out <code>id</code>: being stored as a number does not make a
+column a measurement.</p>
+</div>
+<div id="ask-for-just-the-statistics-you-need" class="section level2">
+<h2>Ask for just the statistics you need</h2>
+<p>If the question is simply how average scores compare, start with
+<code>tabstat()</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">tabstat</span>(<span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>), <span class="at">.by =</span> centre)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 x 4</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   centre    name   type   mean</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt;  &lt;chr&gt; &lt;dbl&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   score1 dbl     6  </span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 2 Hilltop   score2 dbl     7.4</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 3 Riverside score1 dbl     4.8</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 4 Riverside score2 dbl     7</span></span></code></pre></div>
+<p>It uses the same calculations as <code>summ()</code>, but reports
+only the mean by default. For a reporting table, choose statistics and
+their order explicitly:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">summ</span>(income, <span class="at">.by =</span> centre, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;sd&quot;</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 6</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   centre    type      n  mean median    sd</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt; &lt;int&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   dbl       5  2020   2100  476.</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 2 Riverside dbl       4  1675   1650  427.</span></span></code></pre></div>
+<p>Missing measured values are omitted from each calculation.
+<code>sd</code> uses the sample denominator, and undefined statistics
+are <code>NA</code>, for example an SD based on one observation. Use
+<code>.detail = TRUE</code> to explore the full supported set;
+<code>.stat</code> takes precedence when you supply it.</p>
+<p>For completeness, ask for counts and the observed proportion
+together:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">summ</span>(<span class="fu">starts_with</span>(<span class="st">&quot;score&quot;</span>), <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;miss_n&quot;</span>, <span class="st">&quot;valid_pct&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 6</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   name   type      n miss_n valid_pct  mean</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt; &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 1 score1 dbl      10      2     0.833  5.4 </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 2 score2 dbl       9      3     0.75   7.22</span></span></code></pre></div>
+<p><code>miss_n</code> (also called <code>missing</code>) counts missing
+measurements. <code>valid_pct</code> is a <strong>0-1
+proportion</strong>, unlike the 0-100 percentages from
+<code>tab()</code>.</p>
+</div>
+<div id="calculate-first-then-summarise" class="section level2">
+<h2>Calculate first, then summarise</h2>
+<p>Named expressions can create a column for this summary without
+changing the source tibble:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">summ</span>(<span class="at">income_thousands =</span> income <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">.by =</span> centre)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 8</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;   centre    type      n unique   min  mean    sd   max</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt; &lt;int&gt;  &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   dbl       5      5   1.4  2.02 0.476   2.6</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 2 Riverside dbl       4      4   1.2  1.68 0.427   2.2</span></span></code></pre></div>
+<p>For a measurement that you will reuse, create it in
+<code>mutate()</code>. The row average uses whichever assessment items
+are observed; it stays missing when neither is.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>scored <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">score =</span> <span class="fu">row_mean</span>(<span class="fu">pick</span>(score1, score2)))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>scored <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="fu">summ</span>(score, <span class="at">.by =</span> centre, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(mean))</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 5</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;   centre    type      n  mean    sd</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt; &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   dbl       6   7    1.79</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 2 Riverside dbl       5   5.6  2.41</span></span></code></pre></div>
+<p>The centre comparison now uses one score per participant. An explicit
+<code>.name = TRUE</code> retains a <code>name</code> column even when
+summarising a single variable.</p>
+</div>
+<div id="make-grouping-choices-explicit" class="section level2">
+<h2>Make grouping choices explicit</h2>
+<p><code>summ()</code> and <code>tabstat()</code> inherit
+<code>group_by()</code> groups, or accept <code>.by</code> for one
+operation. Their results are ungrouped. An explicit <code>.by</code>
+replaces inherited groups. Computed expressions inside
+<code>summ()</code> are evaluated before grouping; use grouped
+<code>mutate()</code> first for calculations that depend on each group’s
+values.</p>
+<p>Suppose participant 12’s centre was not recorded. Keep that
+participant’s measurement visible as a separate group:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>unknown_centre <span class="ot">&lt;-</span> scored <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">centre =</span> <span class="fu">if_else</span>(id <span class="sc">==</span> <span class="dv">12</span>, <span class="cn">NA_character_</span>, centre))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>unknown_centre <span class="sc">|&gt;</span> <span class="fu">summ</span>(score, <span class="at">.by =</span> centre, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 x 4</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   centre    type      n  mean</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt; &lt;int&gt; &lt;dbl&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   dbl       5   7  </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 2 Riverside dbl       5   5.6</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 3 &lt;NA&gt;      dbl       1   7</span></span></code></pre></div>
+<p>Use <code>.missing = FALSE</code> to exclude missing <strong>grouping
+keys</strong>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>unknown_centre <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">summ</span>(score, <span class="at">.by =</span> centre, <span class="at">.missing =</span> <span class="cn">FALSE</span>, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 4</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   centre    type      n  mean</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt; &lt;int&gt; &lt;dbl&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 1 Hilltop   dbl       5   7  </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 2 Riverside dbl       5   5.6</span></span></code></pre></div>
+<p>That option does not change how missing measurements are handled.</p>
+</div>
+<div id="read-percentiles-using-statas-rule" class="section level2">
+<h2>Read percentiles using Stata’s rule</h2>
+<p>Percentiles are useful when a mean hides a wide income distribution.
+Request <code>median</code>, <code>q1</code>, <code>q3</code>, or
+percentiles such as <code>p10</code> and <code>p90</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">summ</span>(income, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;p10&quot;</span>, <span class="st">&quot;q1&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;q3&quot;</span>, <span class="st">&quot;p90&quot;</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 x 7</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;   type      n   p10    q1 median    q3   p90</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 1 dbl       9  1200  1500   1800  2200  2600</span></span></code></pre></div>
+<p>These follow Stata’s percentile rule, which can differ from R’s
+default <code>quantile()</code>. A small example makes the difference
+visible:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">score =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">|&gt;</span> <span class="fu">summ</span>(score, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;p25&quot;</span>, <span class="st">&quot;p50&quot;</span>, <span class="st">&quot;p75&quot;</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 x 4</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;   type    p25   p50   p75</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 1 int     1.5   2.5   3.5</span></span></code></pre></div>
+<p>The quartiles are 1.5 and 3.5. For percentile-rank columns, use
+<code>dplyr::percent_rank()</code>; for quantile groups, use
+<code>xtile()</code>. <code>pc()</code> instead calculates each value’s
+percentage of a total.</p>
+</div>
+<div id="distinguish-frequency-and-analytic-weights" class="section level2">
+<h2>Distinguish frequency and analytic weights</h2>
+<p>Suppose an aggregate register has three score values and their
+frequencies. Frequency weights reproduce the expanded participants:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>register <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="sc">~</span>score, <span class="sc">~</span>people,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>       <span class="dv">2</span>,       <span class="dv">3</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>       <span class="dv">6</span>,       <span class="dv">1</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>      <span class="dv">10</span>,       <span class="dv">1</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  <span class="fu">summ</span>(score, <span class="at">.wt =</span> people, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;p50&quot;</span>))</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 x 5</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt;   type      n  mean    sd   p50</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; 1 dbl       5   4.4  3.58     2</span></span></code></pre></div>
+<p>The reported <code>n</code> is five. Analytic weights rescale to the
+observed row count within each variable and group, changing the reported
+count and sample SD:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="fu">summ</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>    score, <span class="at">.wt =</span> people, <span class="at">.wt_type =</span> <span class="st">&quot;analytic&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>    <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  )</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 x 4</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;   type      n  mean    sd</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 1 dbl       3   4.4  3.92</span></span></code></pre></div>
+<p>The mean agrees, but <code>n</code> is now three. Weights must be
+finite and nonnegative; missing weights exclude rows with a message.
+These are descriptive weighting rules, not design-based standard errors
+for a complex survey.</p>
+</div>
+<div id="choose-a-convenient-return-form" class="section level2">
+<h2>Choose a convenient return form</h2>
+<p>Numeric and calendar variables have different units, so the default
+separates their summaries into a list when both families occur. Request
+<code>.type = &quot;tibble&quot;</code> when you need one combined table:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>visits <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">score =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">day =</span> readr<span class="sc">::</span><span class="fu">parse_date</span>(<span class="fu">c</span>(<span class="st">&quot;2026-09-01&quot;</span>, <span class="st">&quot;2026-09-03&quot;</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">summ</span>(<span class="at">.type =</span> <span class="st">&quot;tibble&quot;</span>, <span class="at">.stat =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;max&quot;</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 x 6</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;   name  type      n min        mean       max       </span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt; &lt;int&gt; &lt;chr&gt;      &lt;chr&gt;      &lt;chr&gt;     </span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 1 score dbl       2 4          6          8         </span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 2 day   date      2 2026-09-01 2026-09-02 2026-09-03</span></span></code></pre></div>
+<p>Shared location columns become character so they can hold numbers and
+dates. The default separate tables preserve each family’s statistic
+types. See the <a href="containers-and-missing-values.html">conventions
+guide</a> for calendar spread units and container preservation.</p>
+<p>Unsupported non-numeric columns are omitted with a message.
+<code>.keep_all = TRUE</code> keeps them for counts and distinct values.
+Labelled numeric variables use their codes; factors use level codes and
+produce a message. Select meaningful measurements instead of averaging
+category codes. Entirely missing columns still warn and remain with
+<code>n = 0</code> and <code>NA</code> statistics, including
+<code>sum</code>; <code>.drop_empty = TRUE</code> omits those rows.</p>
+</div>
+<div id="look-at-relationships-next" class="section level2">
+<h2>Look at relationships next</h2>
+<p>Do income and the two assessment items move together?
+<code>corr()</code> uses one common complete sample across all selected
+columns:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">corr</span>(income, score1, score2)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 x 4</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;   var1   var2       r     n</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt;  &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 1 income score1 0.847     7</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 2 income score2 0.847     7</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 3 score1 score2 1         7</span></span></code></pre></div>
+<p><code>pwcorr()</code> instead uses the available observations for
+each pair, reporting counts and p-values:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">pwcorr</span>(income, score1, score2)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 x 5</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt;   var1   var2       r     n        p</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt;  &lt;dbl&gt; &lt;int&gt;    &lt;dbl&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 1 income score1 0.850     8 7.47e- 3</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; 2 income score2 0.845     8 8.25e- 3</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 3 score1 score2 1         8 2.74e-47</span></span></code></pre></div>
+<p>Compare the <code>n</code> columns: changing the missing-data rule
+changes which participants contribute.
+<code>pwcorr(.listwise = TRUE)</code> uses a common sample.
+<code>spearman()</code> computes rank correlations on a common sample by
+default, with <code>.pairwise = TRUE</code> for pairwise samples. The
+tiny survey illustrates the interfaces, not evidence about programme
+effects. See the <a href="https://socimh.github.io/tidystata/reference/corr.html">correlation
+reference</a> for additional options.</p>
+<p>Return to <a href="inspect-and-prepare.html">data preparation</a> to
+build measurements, or use <a href="tabulation.html">category tables</a>
+for responses that are categories.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

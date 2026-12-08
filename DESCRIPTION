@@ -1,0 +1,32 @@
+Package: tidystata
+Title: Data Exploration and Preparation Inspired by 'Stata'
+Version: 0.4.2
+Authors@R: 
+    person("Minghong", "Shen", , "mhshenaa@connect.ust.hk", role = c("aut", "cre", "cph"))
+Description: Provides frequency tables, summary statistics, variable inspection,
+    column selection, row calculations, and binning inspired by 'Stata'.
+    Uses 'tidyverse'-style interfaces and supports labelled data.
+License: MIT + file LICENSE
+URL: https://github.com/socimh/tidystata,
+        https://socimh.github.io/tidystata/
+BugReports: https://github.com/socimh/tidystata/issues
+Depends: R (>= 4.1.0)
+Imports: cli, dplyr (>= 1.1.4), haven (>= 2.5.3), magrittr, pillar (>=
+        1.9.0), readr (>= 1.4.0), rlang, stats, tibble (>= 3.2.0),
+        tidyselect, utils, vctrs (>= 0.6.4)
+Suggests: bit64, clipr, data.table, flextable, ggplot2, hms, knitr,
+        rmarkdown, rstudioapi, sf, testthat (>= 3.2.0), tidyr (>=
+        1.2.0), units (>= 1.0.0), withr
+LinkingTo: cpp11
+VignetteBuilder: knitr
+Config/Needs/website: pkgdown
+Config/roxygen2/version: 8.0.0
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true
+NeedsCompilation: yes
+Packaged: 2026-11-14 20:53:20 UTC; socimh
+Author: Minghong Shen [aut, cre, cph]
+Maintainer: Minghong Shen <mhshenaa@connect.ust.hk>
+Repository: CRAN
+Date/Publication: 2026-12-08 09:30:02 UTC

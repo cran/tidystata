@@ -1,6 +1,6 @@
 Package: tidystata
 Title: Data Exploration and Preparation Inspired by 'Stata'
-Version: 0.4.2
+Version: 0.4.3
 Authors@R: 
     person("Minghong", "Shen", , "mhshenaa@connect.ust.hk", role = c("aut", "cre", "cph"))
 Description: Provides frequency tables, summary statistics, variable inspection,
@@ -25,8 +25,8 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
 NeedsCompilation: yes
-Packaged: 2026-11-14 20:53:20 UTC; socimh
+Packaged: 2026-12-09 19:53:41 UTC; socimh
 Author: Minghong Shen [aut, cre, cph]
 Maintainer: Minghong Shen <mhshenaa@connect.ust.hk>
 Repository: CRAN
-Date/Publication: 2026-12-08 09:30:02 UTC
+Date/Publication: 2026-12-10 16:20:02 UTC
